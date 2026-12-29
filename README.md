@@ -131,14 +131,33 @@ Play head-to-head with a friend using a **10-character private room code** over 
   - Automatic retry (up to 3 times) on `unavailable-id` collisions
   - Clipboard API with safe `execCommand('copy')` fallback
 
+### 🌐 STUN / ICE Configuration
+
+For reliable direct peer-to-peer NAT traversal across networks, `STUN_CONFIG` in `index.html` uses **5 Google public STUN servers** plus **Cloudflare's free unlimited anycast STUN server**:
+
+```js
+const STUN_CONFIG = {
+  iceServers: [
+    { urls: 'stun:stun.l.google.com:19302' },
+    { urls: 'stun:stun1.l.google.com:19302' },
+    { urls: 'stun:stun2.l.google.com:19302' },
+    { urls: 'stun:stun3.l.google.com:19302' },
+    { urls: 'stun:stun4.l.google.com:19302' },
+    { urls: 'stun:stun.cloudflare.com:3478' }
+  ]
+};
+```
+
 > **Note:** Because Web Crypto (`crypto.subtle`) is only enabled in secure contexts, **Online 2P** requires playing over **HTTPS** (such as the live GitHub Pages link above) or `http://localhost`.
+
+> **Tip:** STUN handles public IP discovery for direct P2P connections. On restrictive mobile carrier-grade NAT (CGNAT) or college/corporate firewalls where direct UDP is blocked, adding a TURN relay (e.g., Cloudflare Realtime TURN or Metered Open Relay) can serve as a fallback without exposing plaintext — all data and voice remain end-to-end encrypted.
 
 ---
 
 ## 🛠️ Tech Stack
 
 - **3D Rendering:** [Three.js r128](https://threejs.org/)
-- **P2P Networking:** [PeerJS 1.5.4](https://peerjs.com/) + WebRTC (`STUN` via Google public STUN servers)
+- **P2P Networking:** [PeerJS 1.5.4](https://peerjs.com/) + WebRTC (`STUN` via Google & Cloudflare public STUN servers)
 - **Cryptography:** Native Web Crypto API (`ECDH P-256`, `HKDF-SHA256`, `AES-256-GCM`, `SHA-256`)
 - **Audio:** Procedural Web Audio API synthesizer
 - **Typography:** Google Fonts (`Fredoka`, `Patrick Hand`)
