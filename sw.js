@@ -1,5 +1,5 @@
 /* Paper Ball Challenge 3D — Standalone PWA Service Worker */
-const CACHE_NAME = 'pbc3d-pwa-v3';
+const CACHE_NAME = 'pbc3d-pwa-v4';
 const APP_SHELL = [
   './',
   './index.html',

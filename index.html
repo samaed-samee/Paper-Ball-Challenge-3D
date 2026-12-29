@@ -1124,6 +1124,16 @@
       border-color: var(--sky-blue);
       box-shadow: 0 0 0 3px rgba(70, 168, 230, 0.25);
     }
+    .mp-input.invalid {
+      border-color: var(--apple-red);
+      box-shadow: 0 0 0 3px rgba(230, 85, 64, 0.24);
+      animation: mpShake 0.28s ease-in-out;
+    }
+    @keyframes mpShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
     .mp-input-code {
       letter-spacing: 2.5px;
       text-transform: uppercase;
@@ -2075,10 +2085,10 @@
 
       <div class="mp-field">
         <div class="mp-field-head">
-          <label for="mp-username-input">Your Nickname</label>
+          <label for="mp-username-input">Your Nickname <span style="color:var(--apple-red);">*</span></label>
           <span id="mp-user-char">0/16</span>
         </div>
-        <input class="mp-input" id="mp-username-input" type="text" maxlength="16" placeholder="Enter nickname..." autocomplete="off" />
+        <input class="mp-input" id="mp-username-input" type="text" maxlength="16" placeholder="Enter your nickname (required)..." autocomplete="off" required />
       </div>
 
       <!-- Create Room Section -->
@@ -6772,8 +6782,11 @@
             try { return localStorage.getItem(STORAGE_PREFIX + 'mp_name') || ''; } catch (e) { return ''; }
           })();
           const nameInput = document.getElementById('mp-username-input');
-          if (nameInput && !nameInput.value && savedName) {
-            nameInput.value = savedName.slice(0, MAX_USERNAME_LEN);
+          if (nameInput) {
+            nameInput.classList.remove('invalid');
+            if (!nameInput.value && savedName) {
+              nameInput.value = savedName.slice(0, MAX_USERNAME_LEN);
+            }
           }
           this._updateCharCounters();
           this._setLobbyBusy(false);
@@ -6899,8 +6912,30 @@
           return true;
         }
 
+        _requireUsername() {
+          const nameInput = document.getElementById('mp-username-input');
+          const clean = sanitizeText(nameInput ? nameInput.value : '', MAX_USERNAME_LEN);
+          if (!clean) {
+            if (nameInput) {
+              nameInput.classList.remove('invalid');
+              void nameInput.offsetWidth; // Reflow to retrigger shake animation
+              nameInput.classList.add('invalid');
+              nameInput.focus();
+            }
+            this.setLobbyStatus('Please enter your nickname first!', 'error');
+            return null;
+          }
+          if (nameInput) nameInput.classList.remove('invalid');
+          return clean;
+        }
+
         async createRoom(retryCount = 0) {
           if (this._busy && retryCount === 0) return;
+          let username = this.myUsername;
+          if (retryCount === 0) {
+            username = this._requireUsername();
+            if (!username) return;
+          }
           if (retryCount === 0 && !this.joinLimiter.allow()) {
             this.setLobbyStatus('Too many attempts. Please wait a few seconds.', 'error');
             return;
@@ -6917,8 +6952,7 @@
           this._setLobbyBusy(true, 'create');
           const attemptId = ++this._connAttemptId;
 
-          const nameInput = document.getElementById('mp-username-input');
-          this.myUsername = sanitizeUsername(nameInput ? nameInput.value : '');
+          this.myUsername = username;
           try { localStorage.setItem(STORAGE_PREFIX + 'mp_name', this.myUsername); } catch (e) {}
 
           this.isHost = true;
@@ -7011,6 +7045,8 @@
 
         async joinRoom() {
           if (this._busy) return;
+          const username = this._requireUsername();
+          if (!username) return;
           if (!this.joinLimiter.allow()) {
             this.setLobbyStatus('Please wait a moment before trying again.', 'error');
             return;
@@ -7034,8 +7070,7 @@
           this._setLobbyBusy(true, 'join');
           const attemptId = ++this._connAttemptId;
 
-          const nameInput = document.getElementById('mp-username-input');
-          this.myUsername = sanitizeUsername(nameInput ? nameInput.value : '');
+          this.myUsername = username;
           try { localStorage.setItem(STORAGE_PREFIX + 'mp_name', this.myUsername); } catch (e) {}
 
           this.isHost = false;
@@ -7674,6 +7709,9 @@
         bindUI() {
           document.getElementById('mp-username-input').addEventListener('input', (e) => {
             e.target.value = e.target.value.replace(/[\u0000-\u001F\u007F]/g, '').slice(0, MAX_USERNAME_LEN);
+            if (sanitizeText(e.target.value, MAX_USERNAME_LEN)) {
+              e.target.classList.remove('invalid');
+            }
             this._updateCharCounters();
           });
           document.getElementById('mp-join-code-input').addEventListener('input', (e) => {
