@@ -20,7 +20,7 @@
   <img src="https://img.shields.io/badge/PWA-Standalone_Ready-f4932c?style=for-the-badge&logo=pwa&logoColor=ffffff" alt="PWA Standalone Ready" />
   <img src="https://img.shields.io/badge/Multiplayer-PeerJS_WebRTC_1.5.4-225c3e?style=for-the-badge&logo=webrtc&logoColor=ffffff" alt="PeerJS WebRTC" />
   <img src="https://img.shields.io/badge/Security-ECDH_P--256_+_AES--256--GCM-46a8e6?style=for-the-badge" alt="E2EE Security" />
-  <img src="https://img.shields.io/badge/Build-Single_HTML_File-ffd15c?style=for-the-badge&logo=html5&logoColor=2b2018" alt="Single HTML File" />
+  <img src="https://img.shields.io/badge/Build-Zero--Build_Modular_JS-ffd15c?style=for-the-badge&logo=html5&logoColor=2b2018" alt="Zero-Build Modular JS" />
 </p>
 
 <p>
@@ -42,7 +42,7 @@
 
 **Paper Ball Challenge 3D — Classroom Edition** brings back the classic free-period classroom challenge: crumpling a notebook sheet, reading the wind from the open windows and ceiling fans, pulling back to aim, and landing a clean swish into the dustbin.
 
-Everything — 3D classroom architecture, procedural textures, sub-stepped ball physics, synthesized classroom ambience, sound effects, UI, and WebRTC P2P multiplayer — lives inside a **single self-contained `index.html` file** with **zero build step** and **no backend server required**.
+Everything — 3D classroom architecture, procedural textures, sub-stepped ball physics, synthesized classroom ambience, sound effects, UI, PWA support, and WebRTC P2P multiplayer — is cleanly organized into **modular Vanilla HTML, CSS, and JS files (`styles.css` + `js/*.js`)** with **zero build step** and **no backend server required**.
 
 ---
 
@@ -161,7 +161,7 @@ const STUN_CONFIG = {
 - **Cryptography:** Native Web Crypto API (`ECDH P-256`, `HKDF-SHA256`, `AES-256-GCM`, `SHA-256`)
 - **Audio:** Procedural Web Audio API synthesizer
 - **Typography:** Google Fonts (`Fredoka`, `Patrick Hand`)
-- **Core:** Single-file Vanilla HTML5, CSS3, and ES6+ JavaScript
+- **Core:** Zero-build modular Vanilla HTML5, CSS3, and ES6+ JavaScript
 
 ---
 
@@ -184,7 +184,22 @@ Then open **http://localhost:8000** in your browser.
 
 ```text
 Paper-Ball-Challenge-3D/
-├── index.html            # Complete 3D game, E2EE multiplayer & top PWA install banner
+├── index.html            # Clean semantic HTML shell & ordered script loader
+├── styles.css            # Complete sketchbook UI, responsive layout & PWA banner styles
+├── js/
+│   ├── audio.js          # Error boundary & procedural Web Audio engine
+│   ├── textures.js       # Procedural high-res PBR texture factory
+│   ├── scene.js          # Three.js classroom, props, weather & dustbin
+│   ├── objects.js        # Origami paper ball, player hand & trajectory arc
+│   ├── physics.js        # Sub-stepped 3D physics & dustbin collisions
+│   ├── camera.js         # Camera director (orbit, follow, slow-mo, shake)
+│   ├── game.js           # Game state, modes, wind & scoring
+│   ├── controls.js       # Touch & mouse drag-back throwing controls
+│   ├── animate.js        # Props/hand animations, particles & main loop
+│   ├── ui.js             # UI event wiring & keyboard navigation
+│   ├── multiplayer.js    # WebRTC PeerJS + strict E2EE AES-256-GCM + chat + voice
+│   ├── pwa.js            # Standalone PWA & top install banner controller
+│   └── main.js           # Boot sequence & initialization
 ├── manifest.webmanifest  # Standalone PWA manifest & app icon definitions
 ├── sw.js                 # Same-origin offline shell service worker (SRI-safe)
 ├── favicon.ico           # Multi-size browser favicon

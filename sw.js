@@ -1,10 +1,24 @@
 /* Paper Ball Challenge 3D — Standalone PWA Service Worker */
-const CACHE_NAME = 'pbc3d-pwa-v7';
+const CACHE_NAME = 'pbc3d-pwa-v8';
 const APP_SHELL = [
   './',
   './index.html',
+  './styles.css',
   './manifest.webmanifest',
   './favicon.ico',
+  './js/audio.js',
+  './js/textures.js',
+  './js/scene.js',
+  './js/objects.js',
+  './js/physics.js',
+  './js/camera.js',
+  './js/game.js',
+  './js/controls.js',
+  './js/animate.js',
+  './js/ui.js',
+  './js/multiplayer.js',
+  './js/pwa.js',
+  './js/main.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-maskable-512.png',
@@ -51,6 +65,22 @@ self.addEventListener('fetch', (event) => {
           return res;
         })
         .catch(() => caches.match('./index.html').then((r) => r || caches.match('./')))
+    );
+    return;
+  }
+
+  // Network-first for local CSS/JS so updated modular files apply immediately after push
+  if (url.pathname.endsWith('.js') || url.pathname.endsWith('.css')) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy));
+          }
+          return res;
+        })
+        .catch(() => caches.match(req))
     );
     return;
   }
