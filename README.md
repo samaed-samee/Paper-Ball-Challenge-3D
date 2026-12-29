@@ -1,10 +1,12 @@
 <div align="center">
 
+<img src="./icons/icon-192.png" alt="Paper Ball Challenge 3D App Icon" width="112" height="112" style="border-radius:24px;" />
+
 # 🗑️ Paper Ball Challenge 3D
 ### *Classroom Edition*
 
 <p>
-  <strong>Aim true, read the classroom breeze, and sink crumpled paper balls into the dustbin in this nostalgic 3D sketchbook-styled browser game — complete with procedural PBR textures, Web Audio Foley &amp; ambience, dynamic weather atmospheres, and strict end-to-end encrypted 2-player online multiplayer!</strong>
+  <strong>Aim true, read the classroom breeze, and sink crumpled paper balls into the dustbin in this nostalgic 3D sketchbook-styled browser game — complete with procedural PBR textures, Web Audio Foley &amp; ambience, dynamic weather atmospheres, standalone PWA install support, and strict end-to-end encrypted 2-player online multiplayer!</strong>
 </p>
 
 <p>
@@ -15,9 +17,9 @@
 
 <p>
   <img src="https://img.shields.io/badge/3D_Engine-Three.js_r128-2b2018?style=for-the-badge&logo=threedotjs&logoColor=fcf7eb" alt="Three.js r128" />
+  <img src="https://img.shields.io/badge/PWA-Standalone_Ready-f4932c?style=for-the-badge&logo=pwa&logoColor=ffffff" alt="PWA Standalone Ready" />
   <img src="https://img.shields.io/badge/Multiplayer-PeerJS_WebRTC_1.5.4-225c3e?style=for-the-badge&logo=webrtc&logoColor=ffffff" alt="PeerJS WebRTC" />
   <img src="https://img.shields.io/badge/Security-ECDH_P--256_+_AES--256--GCM-46a8e6?style=for-the-badge" alt="E2EE Security" />
-  <img src="https://img.shields.io/badge/Audio-Procedural_Web_Audio-f4932c?style=for-the-badge" alt="Procedural Web Audio" />
   <img src="https://img.shields.io/badge/Build-Single_HTML_File-ffd15c?style=for-the-badge&logo=html5&logoColor=2b2018" alt="Single HTML File" />
 </p>
 
@@ -137,8 +139,12 @@ Then open **http://localhost:8000** in your browser.
 
 ```text
 Paper-Ball-Challenge-3D/
-├── index.html   # Complete self-contained 3D game, procedural assets, audio & E2EE multiplayer
-└── README.md    # Project documentation
+├── index.html            # Complete 3D game, E2EE multiplayer & top PWA install banner
+├── manifest.webmanifest  # Standalone PWA manifest & app icon definitions
+├── sw.js                 # Same-origin offline shell service worker (SRI-safe)
+├── favicon.ico           # Multi-size browser favicon
+├── icons/                # Generated app icons (192, 512, maskable, apple-touch, favicons)
+└── README.md             # Project documentation
 ```
 
 ---

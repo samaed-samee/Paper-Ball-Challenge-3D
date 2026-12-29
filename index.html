@@ -2,8 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Paper Ball Challenge 3D — Classroom Edition</title>
+
+  <!-- PWA Standalone Support & App Icons -->
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <meta name="theme-color" content="#225c3e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Paper Ball 3D" />
+  <link rel="icon" href="./favicon.ico" sizes="any" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
 
   <!-- Playful Hand-Drawn & Arcade Typography -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -1560,9 +1572,202 @@
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
+
+    /* =========================================================================
+       PWA TOP INSTALL BANNER (One-Time Glass Reflection Sweep)
+       ========================================================================= */
+    #pwa-install-banner {
+      position: fixed;
+      top: max(10px, env(safe-area-inset-top));
+      left: 50%;
+      z-index: 60;
+      width: min(460px, calc(100vw - 20px));
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px 8px 10px;
+      background: linear-gradient(135deg, rgba(252, 247, 235, 0.96), rgba(244, 235, 212, 0.95));
+      border: 3px solid var(--ink);
+      border-radius: 16px;
+      box-shadow: 0 5px 0 #2b2018, 0 12px 26px rgba(43, 32, 24, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translate(-50%, -135%) scale(0.97);
+      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.28s ease, visibility 0.28s ease;
+    }
+    #pwa-install-banner.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translate(-50%, 0) scale(1);
+    }
+    /* One-time glass reflection sweep across the banner */
+    #pwa-install-banner::after {
+      content: "";
+      position: absolute;
+      top: -35%;
+      left: -60%;
+      width: 48%;
+      height: 170%;
+      background: linear-gradient(
+        108deg,
+        rgba(255, 255, 255, 0) 0%,
+        rgba(255, 255, 255, 0.14) 30%,
+        rgba(255, 255, 255, 0.82) 48%,
+        rgba(255, 255, 255, 0.28) 58%,
+        rgba(255, 255, 255, 0) 76%
+      );
+      transform: skewX(-22deg) translateX(0);
+      pointer-events: none;
+      opacity: 0;
+    }
+    #pwa-install-banner.shimmer::after {
+      animation: pwaGlassSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.35s 1 forwards;
+    }
+    @keyframes pwaGlassSweep {
+      0% {
+        left: -58%;
+        opacity: 0;
+      }
+      16% {
+        opacity: 1;
+      }
+      84% {
+        opacity: 0.9;
+      }
+      100% {
+        left: 128%;
+        opacity: 0;
+      }
+    }
+    .pwa-banner-icon {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      border: 2.5px solid var(--ink);
+      object-fit: cover;
+      box-shadow: 0 2px 0 #2b2018;
+      background: var(--chalk-green);
+      position: relative;
+      z-index: 1;
+    }
+    .pwa-banner-text {
+      flex: 1;
+      min-width: 0;
+      text-align: left;
+      position: relative;
+      z-index: 1;
+    }
+    .pwa-banner-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pwa-banner-sub {
+      font-family: var(--font-hand);
+      font-size: 0.88rem;
+      line-height: 1.15;
+      color: #5c5148;
+      margin-top: 1px;
+    }
+    .pwa-banner-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      position: relative;
+      z-index: 1;
+    }
+    .pwa-install-btn {
+      font-family: var(--font-display);
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #fffdf8;
+      background: linear-gradient(180deg, #357a55, #225c3e);
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      padding: 6px 12px;
+      min-height: 34px;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #2b2018;
+      white-space: nowrap;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .pwa-install-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #2b2018;
+    }
+    .pwa-dismiss-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 2.5px solid var(--ink);
+      background: var(--paper-dark);
+      color: var(--ink);
+      font-size: 0.88rem;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #2b2018;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .pwa-dismiss-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0 0 #2b2018;
+    }
+    @media (max-width: 420px) {
+      #pwa-install-banner {
+        gap: 8px;
+        padding: 7px 8px;
+      }
+      .pwa-banner-icon {
+        width: 36px;
+        height: 36px;
+      }
+      .pwa-banner-title {
+        font-size: 0.85rem;
+      }
+      .pwa-banner-sub {
+        font-size: 0.8rem;
+      }
+      .pwa-install-btn {
+        padding: 5px 10px;
+        font-size: 0.76rem;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #pwa-install-banner.shimmer::after {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
+
+  <!-- Top PWA Standalone Install Banner (Shows every refresh until installed) -->
+  <div id="pwa-install-banner" role="region" aria-label="Install Paper Ball 3D app">
+    <img class="pwa-banner-icon" src="./icons/icon-192.png" alt="Paper Ball 3D Icon" width="42" height="42" />
+    <div class="pwa-banner-text">
+      <div class="pwa-banner-title">Paper Ball Challenge 3D</div>
+      <div class="pwa-banner-sub" id="pwa-banner-sub">Install app for fullscreen standalone play!</div>
+    </div>
+    <div class="pwa-banner-actions">
+      <button class="pwa-install-btn" id="btn-pwa-install" type="button">Install</button>
+      <button class="pwa-dismiss-btn" id="btn-pwa-dismiss" type="button" aria-label="Dismiss install banner">✕</button>
+    </div>
+  </div>
 
   <!-- 3D Viewport Container -->
   <div id="game-container" aria-label="3D Classroom Paper Ball Game"></div>
@@ -7584,6 +7789,9 @@
 
                   setTimeout(() => {
                     document.getElementById('loading-screen').classList.add('hidden');
+                    if (typeof pwaController !== 'undefined' && pwaController.onAppReady) {
+                      pwaController.onAppReady();
+                    }
                   }, 320);
                 } catch (err) {
                   showFatalError('Could not initialize 3D classroom: ' + (err.message || err));
@@ -7597,6 +7805,136 @@
           showFatalError('Startup error: ' + (err.message || err));
         }
       }
+
+      // -----------------------------------------------------------------------
+      // 12. PWA STANDALONE APP & TOP INSTALL BANNER (One-Time Glass Reflection)
+      // -----------------------------------------------------------------------
+      const pwaController = (() => {
+        const INSTALLED_KEY = STORAGE_PREFIX + 'pwa_installed';
+        const banner = document.getElementById('pwa-install-banner');
+        const subEl = document.getElementById('pwa-banner-sub');
+        const installBtn = document.getElementById('btn-pwa-install');
+        const dismissBtn = document.getElementById('btn-pwa-dismiss');
+        let deferredPrompt = null;
+        let dismissedThisLoad = false; // Intentionally NOT persisted so it returns on every refresh until installed
+        let shimmerPlayed = false;
+
+        function isInstalled() {
+          const standaloneMatch = window.matchMedia && (
+            window.matchMedia('(display-mode: standalone)').matches ||
+            window.matchMedia('(display-mode: fullscreen)').matches
+          );
+          const iosStandalone = window.navigator.standalone === true;
+          const androidAppRef = typeof document.referrer === 'string' && document.referrer.startsWith('android-app://');
+          let savedInstalled = false;
+          try { savedInstalled = localStorage.getItem(INSTALLED_KEY) === '1'; } catch (e) {}
+          return Boolean(standaloneMatch || iosStandalone || androidAppRef || savedInstalled);
+        }
+
+        function markInstalled() {
+          try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
+          deferredPrompt = null;
+          hideBanner();
+        }
+
+        function hideBanner() {
+          if (!banner) return;
+          banner.classList.remove('visible');
+        }
+
+        function showBannerIfEligible() {
+          if (!banner || dismissedThisLoad || isInstalled()) {
+            hideBanner();
+            return;
+          }
+          banner.classList.add('visible');
+          if (!shimmerPlayed) {
+            shimmerPlayed = true;
+            requestAnimationFrame(() => banner.classList.add('shimmer'));
+          }
+        }
+
+        function isIOS() {
+          return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+        }
+
+        // Capture native browser install prompt (Chrome, Edge, Android)
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          deferredPrompt = e;
+          if (subEl) subEl.textContent = 'Install app for fullscreen standalone play!';
+          showBannerIfEligible();
+        });
+
+        // Persist installed state & hide banner when user finishes installing
+        window.addEventListener('appinstalled', () => {
+          markInstalled();
+          if (typeof mp !== 'undefined' && mp.showToast) {
+            mp.showToast('Paper Ball 3D installed!');
+          }
+        });
+
+        // Hide immediately if display mode changes to standalone
+        if (window.matchMedia) {
+          const mq = window.matchMedia('(display-mode: standalone)');
+          if (mq && typeof mq.addEventListener === 'function') {
+            mq.addEventListener('change', (ev) => {
+              if (ev.matches) markInstalled();
+            });
+          }
+        }
+
+        if (dismissBtn) {
+          dismissBtn.addEventListener('click', () => {
+            sound.unlock();
+            sound.playClick();
+            dismissedThisLoad = true;
+            hideBanner();
+          });
+        }
+
+        if (installBtn) {
+          installBtn.addEventListener('click', async () => {
+            sound.unlock();
+            sound.playClick();
+            if (deferredPrompt) {
+              try {
+                deferredPrompt.prompt();
+                const choice = await deferredPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') {
+                  markInstalled();
+                }
+                deferredPrompt = null;
+              } catch (err) {
+                console.warn('Install prompt error:', err);
+              }
+              return;
+            }
+            if (subEl) {
+              subEl.textContent = isIOS()
+                ? 'Tap Share ↑ then "Add to Home Screen"'
+                : 'Open browser menu (⋮) → "Install app"';
+            }
+            if (typeof mp !== 'undefined' && mp.showToast) {
+              mp.showToast(isIOS() ? 'Tap Share → Add to Home Screen' : 'Browser menu → Install app');
+            }
+          });
+        }
+
+        // Register Service Worker for standalone/offline support (HTTPS / localhost)
+        if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+          window.addEventListener('load', () => {
+            navigator.serviceWorker.register('./sw.js', { scope: './' })
+              .catch((err) => console.warn('SW registration failed:', err));
+          });
+        }
+
+        return {
+          onAppReady() {
+            setTimeout(showBannerIfEligible, 180);
+          }
+        };
+      })();
 
       window.onload = function () {
         bootGame();
