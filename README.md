@@ -25,6 +25,7 @@
 
 <p>
   <a href="#-about-the-game">About</a> •
+  <a href="#-screenshots">Screenshots</a> •
   <a href="#-game-modes">Modes</a> •
   <a href="#-features">Features</a> •
   <a href="#-controls">Controls</a> •
@@ -42,6 +43,31 @@
 **Paper Ball Challenge 3D — Classroom Edition** brings back the classic free-period classroom challenge: crumpling a notebook sheet, reading the wind from the open windows and ceiling fans, pulling back to aim, and landing a clean swish into the dustbin.
 
 Everything — 3D classroom architecture, procedural textures, sub-stepped ball physics, synthesized classroom ambience, sound effects, UI, and WebRTC P2P multiplayer — lives inside a **single self-contained `index.html` file** with **zero build step** and **no backend server required**.
+
+---
+
+## 📸 Screenshots
+
+### 🎯 Single-Player Classroom Mode
+<p align="center">
+  <img src="./screenshots/01-single-player.png" alt="Paper Ball Challenge 3D — Classic Single-Player Mode with glowing trajectory arc locked into the classroom dustbin" width="100%" />
+  <br />
+  <sub><em>Classic single-player mode in the sunlit Morning classroom — live wind &amp; distance HUD (<code>SCORE 223</code>, <code>ACCURACY 100%</code>), locked trajectory arc (<code>POWER 38%</code>, <code>ARC 41°</code>), and procedural chalkboard classroom details.</em></sub>
+</p>
+
+### 🌐 Online 2P — Live WebRTC Gameplay Sync
+<p align="center">
+  <img src="./screenshots/02-multiplayer-gameplay-sync.png" alt="Paper Ball Challenge 3D — Desktop Host and Mobile Joiner live PeerJS WebRTC gameplay synchronization" width="100%" />
+  <br />
+  <sub><em>Desktop Host &amp; Mobile Joiner connected head-to-head over PeerJS WebRTC — live throw sync with the coral-tinted rival ball airborne, matching classroom conditions (<code>Wind 1.8 m/s</code>, <code>Distance 4.9m</code>), and <code>1–2ms</code> P2P latency.</em></sub>
+</p>
+
+### 🔒 Online 2P — Private E2EE Chat &amp; Voice Call
+<p align="center">
+  <img src="./screenshots/03-multiplayer-chat-voice.png" alt="Paper Ball Challenge 3D — Private end-to-end encrypted chat and active P2P DTLS-SRTP voice call" width="100%" />
+  <br />
+  <sub><em>End-to-end encrypted chat (<code>ECDH P-256</code> + <code>AES-256-GCM</code>) paired with an active P2P <code>DTLS-SRTP</code> voice call, live status indicators, and Mute / End Call controls on both desktop and mobile.</em></sub>
+</p>
 
 ---
 
@@ -144,6 +170,7 @@ Paper-Ball-Challenge-3D/
 ├── sw.js                 # Same-origin offline shell service worker (SRI-safe)
 ├── favicon.ico           # Multi-size browser favicon
 ├── icons/                # Generated app icons (192, 512, maskable, apple-touch, favicons)
+├── screenshots/          # Single-player & multiplayer showcase screenshots
 └── README.md             # Project documentation
 ```
 
