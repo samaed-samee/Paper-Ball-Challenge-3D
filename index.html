@@ -7810,31 +7810,51 @@
       // 12. PWA STANDALONE APP & TOP INSTALL BANNER (One-Time Glass Reflection)
       // -----------------------------------------------------------------------
       const pwaController = (() => {
-        const INSTALLED_KEY = STORAGE_PREFIX + 'pwa_installed';
+        const LEGACY_INSTALLED_KEY = STORAGE_PREFIX + 'pwa_installed';
         const banner = document.getElementById('pwa-install-banner');
         const subEl = document.getElementById('pwa-banner-sub');
         const installBtn = document.getElementById('btn-pwa-install');
         const dismissBtn = document.getElementById('btn-pwa-dismiss');
         let deferredPrompt = null;
         let dismissedThisLoad = false; // Intentionally NOT persisted so it returns on every refresh until installed
+        let installedThisSession = false; // In-memory only so uninstall + refresh immediately shows banner again
+        let relatedAppInstalled = false;
+        let relatedCheckDone = false;
         let shimmerPlayed = false;
 
-        function isInstalled() {
+        // Clean up any stale localStorage flag from earlier builds that hid the banner after uninstall
+        try { localStorage.removeItem(LEGACY_INSTALLED_KEY); } catch (e) {}
+
+        function isStandaloneLaunch() {
           const standaloneMatch = window.matchMedia && (
             window.matchMedia('(display-mode: standalone)').matches ||
             window.matchMedia('(display-mode: fullscreen)').matches
           );
           const iosStandalone = window.navigator.standalone === true;
           const androidAppRef = typeof document.referrer === 'string' && document.referrer.startsWith('android-app://');
-          let savedInstalled = false;
-          try { savedInstalled = localStorage.getItem(INSTALLED_KEY) === '1'; } catch (e) {}
-          return Boolean(standaloneMatch || iosStandalone || androidAppRef || savedInstalled);
+          return Boolean(standaloneMatch || iosStandalone || androidAppRef);
         }
 
-        function markInstalled() {
-          try { localStorage.setItem(INSTALLED_KEY, '1'); } catch (e) {}
-          deferredPrompt = null;
-          hideBanner();
+        function isInstalled() {
+          return Boolean(isStandaloneLaunch() || installedThisSession || relatedAppInstalled);
+        }
+
+        async function refreshRelatedInstalledState() {
+          if (typeof navigator.getInstalledRelatedApps !== 'function') {
+            relatedCheckDone = true;
+            return;
+          }
+          try {
+            const apps = await navigator.getInstalledRelatedApps();
+            // If beforeinstallprompt already proved it's not installed, trust that signal
+            if (!deferredPrompt) {
+              relatedAppInstalled = Array.isArray(apps) && apps.length > 0;
+            }
+          } catch (e) {
+            relatedAppInstalled = false;
+          } finally {
+            relatedCheckDone = true;
+          }
         }
 
         function hideBanner() {
@@ -7858,28 +7878,39 @@
           return /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
         }
 
-        // Capture native browser install prompt (Chrome, Edge, Android)
+        // Capture native browser install prompt — definitive proof app is NOT currently installed
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
           deferredPrompt = e;
+          installedThisSession = false;
+          relatedAppInstalled = false;
           if (subEl) subEl.textContent = 'Install app for fullscreen standalone play!';
           showBannerIfEligible();
         });
 
-        // Persist installed state & hide banner when user finishes installing
+        // Hide banner for the current session when user installs
         window.addEventListener('appinstalled', () => {
-          markInstalled();
+          installedThisSession = true;
+          deferredPrompt = null;
+          hideBanner();
           if (typeof mp !== 'undefined' && mp.showToast) {
             mp.showToast('Paper Ball 3D installed!');
           }
         });
 
-        // Hide immediately if display mode changes to standalone
+        // Hide immediately if display mode switches into standalone
         if (window.matchMedia) {
           const mq = window.matchMedia('(display-mode: standalone)');
           if (mq && typeof mq.addEventListener === 'function') {
             mq.addEventListener('change', (ev) => {
-              if (ev.matches) markInstalled();
+              if (ev.matches) {
+                installedThisSession = true;
+                hideBanner();
+              } else {
+                installedThisSession = false;
+                relatedAppInstalled = false;
+                showBannerIfEligible();
+              }
             });
           }
         }
@@ -7902,7 +7933,8 @@
                 deferredPrompt.prompt();
                 const choice = await deferredPrompt.userChoice;
                 if (choice && choice.outcome === 'accepted') {
-                  markInstalled();
+                  installedThisSession = true;
+                  hideBanner();
                 }
                 deferredPrompt = null;
               } catch (err) {
@@ -7924,14 +7956,24 @@
         // Register Service Worker for standalone/offline support (HTTPS / localhost)
         if ('serviceWorker' in navigator && (window.isSecureContext || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
           window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js', { scope: './' })
+            navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' })
+              .then((reg) => {
+                try { reg.update(); } catch (e) {}
+              })
               .catch((err) => console.warn('SW registration failed:', err));
           });
         }
 
         return {
           onAppReady() {
-            setTimeout(showBannerIfEligible, 180);
+            if (isStandaloneLaunch()) {
+              hideBanner();
+              return;
+            }
+            setTimeout(async () => {
+              if (!relatedCheckDone) await refreshRelatedInstalledState();
+              showBannerIfEligible();
+            }, 180);
           }
         };
       })();
