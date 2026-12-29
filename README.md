@@ -1,0 +1,159 @@
+<div align="center">
+
+# 🗑️ Paper Ball Challenge 3D
+### *Classroom Edition*
+
+<p>
+  <strong>Aim true, read the classroom breeze, and sink crumpled paper balls into the dustbin in this nostalgic 3D sketchbook-styled browser game — complete with procedural PBR textures, Web Audio Foley &amp; ambience, dynamic weather atmospheres, and strict end-to-end encrypted 2-player online multiplayer!</strong>
+</p>
+
+<p>
+  <a href="https://samaed-samee.github.io/Paper-Ball-Challenge-3D/">
+    <img src="https://img.shields.io/badge/▶_PLAY_LIVE_NOW-GitHub_Pages-225c3e?style=for-the-badge&logo=githubpages&logoColor=fcf7eb" alt="Play Live Now on GitHub Pages" />
+  </a>
+</p>
+
+<p>
+  <img src="https://img.shields.io/badge/3D_Engine-Three.js_r128-2b2018?style=for-the-badge&logo=threedotjs&logoColor=fcf7eb" alt="Three.js r128" />
+  <img src="https://img.shields.io/badge/Multiplayer-PeerJS_WebRTC_1.5.4-225c3e?style=for-the-badge&logo=webrtc&logoColor=ffffff" alt="PeerJS WebRTC" />
+  <img src="https://img.shields.io/badge/Security-ECDH_P--256_+_AES--256--GCM-46a8e6?style=for-the-badge" alt="E2EE Security" />
+  <img src="https://img.shields.io/badge/Audio-Procedural_Web_Audio-f4932c?style=for-the-badge" alt="Procedural Web Audio" />
+  <img src="https://img.shields.io/badge/Build-Single_HTML_File-ffd15c?style=for-the-badge&logo=html5&logoColor=2b2018" alt="Single HTML File" />
+</p>
+
+<p>
+  <a href="#-about-the-game">About</a> •
+  <a href="#-game-modes">Modes</a> •
+  <a href="#-features">Features</a> •
+  <a href="#-controls">Controls</a> •
+  <a href="#-online-2p-multiplayer--security">Multiplayer &amp; Security</a> •
+  <a href="#-run-locally">Run Locally</a> •
+  <a href="#-developer">Developer</a>
+</p>
+
+</div>
+
+---
+
+## ✨ About the Game
+
+**Paper Ball Challenge 3D — Classroom Edition** brings back the classic free-period classroom challenge: crumpling a notebook sheet, reading the wind from the open windows and ceiling fans, pulling back to aim, and landing a clean swish into the dustbin.
+
+Everything — 3D classroom architecture, procedural textures, sub-stepped ball physics, synthesized classroom ambience, sound effects, UI, and WebRTC P2P multiplayer — lives inside a **single self-contained `index.html` file** with **zero build step** and **no backend server required**.
+
+---
+
+## 🎮 Game Modes
+
+| Mode | Format | Description |
+| :--- | :--- | :--- |
+| 🎯 **Classic** | `10 Throws` | Progress across shifting easy, medium, and hard bin positions with gentle classroom breezes. |
+| 🏆 **Challenge** | `3 Lives` | Tricky angles, elevated desk bins, obstacles, and stronger wind gusts. |
+| ⏱️ **Time Attack** | `60 Secs` | Rapid-fire scoring before the bell rings — **+2s bonus** per basket! |
+| ✏️ **Practice** | `Unlimited` | Sandbox mode with quick buttons to move the dustbin and toggle wind ON/OFF anytime. |
+| 🌐 **Online 2P** | `2 Players` | Private 1-on-1 match via a 10-character room code with live rival ball preview, encrypted chat, and P2P voice call. |
+
+---
+
+## 🌟 Features
+
+- **Detailed 3D Classroom Environment:** Warm honey-cream tiled floor, butter-cream walls with mint wainscoting, chalkboard, recessed casement windows with fluttering curtains, ceiling fans, bookshelf, cork bulletin board, classroom door (`8-B`), potted plants, world globe, pennant bunting, and animated birds outside the windows.
+- **3 Classroom Atmospheres:**
+  - ☀️ **Morning** — Crisp daylight classroom breeze
+  - 🌅 **Golden Hour** — Warm sunset glow
+  - 🌧️ **Rainy** — Cozy overcast mood with boosted warm overhead lighting
+- **Sub-Stepped 3D Physics & Accurate Rim Collisions:** Gravity, air drag, wind deflection, floor/wall/desk restitution, dustbin rim bounces, and cinematic slow-motion shots.
+- **Procedural High-Res PBR Textures & Web Audio Engine:** All textures and audio (paper throw/bounce foley, swish/score cues, click effects, and soft classroom room-tone ambience) are generated procedurally on the fly.
+- **Hand-Drawn Sketchbook UI:** Playful typography (`Fredoka` & `Patrick Hand`), hard-ink outlines, tactile arcade buttons, live wind compass & power/arc gauge, report card grading (`A+`, stats, high scores saved locally via `localStorage`), and full responsive mobile + desktop layout.
+
+---
+
+## 🕹️ Controls
+
+| Action | Input |
+| :--- | :--- |
+| **Aim & Charge Throw** | Drag backward on the screen (mouse or touch) |
+| **Throw Paper Ball** | Release pointer |
+| **Pause / Resume** | `Esc` or `P` (or tap Pause button) |
+| **Quick Restart** | `R` (single-player modes) |
+| **Menu Navigation** | Arrow keys + `Enter` / `Space` |
+
+---
+
+## 🔒 Online 2P Multiplayer & Security
+
+Play head-to-head with a friend using a **10-character private room code** over WebRTC peer-to-peer (PeerJS signaling):
+
+- **Strict 2-Player Rooms:** Automatically enforces a maximum of 2 players per room and replies `room_full` to extras.
+- **True End-to-End Encryption (HTTPS / `localhost` required):**
+  - Ephemeral **ECDH P-256** key exchange
+  - **HKDF-SHA256** key derivation with room-code salt
+  - **AES-256-GCM** authenticated encryption for game sync, usernames, chat messages, and pings
+  - **6-Digit SAS Verification Code** bound to both players' public keys + room code before the match auto-starts
+  - **DTLS-SRTP** encrypted P2P voice calling with mute controls
+- **Fail-Closed Hardening:**
+  - Strictly requires Web Crypto CSPRNG (`crypto.getRandomValues`) and `crypto.subtle` — no weak `Math.random()` or unauthenticated downgrade fallback
+  - Ignores duplicate/replayed `pubkey` handshakes once the E2E session is established
+  - Wipes ephemeral keys (`keyPair`, `myPubJwk`, `aesKey`, `rawMediaKey`, `sasCode`) on disconnect
+  - **Subresource Integrity (`sha384`)** pinned on PeerJS `1.5.4` across primary and fallback CDNs (`unpkg`, `jsDelivr`, `cdnjs`)
+  - Rate limiters on room joins, chat, throws, calls, and incoming packets, plus XSS-safe `textContent` chat rendering
+- **Resilient Room Creation:**
+  - Button busy lock during creation/joining to avoid double-tap race conditions
+  - 12-second signaling timeout with descriptive error messages
+  - Automatic retry (up to 3 times) on `unavailable-id` collisions
+  - Clipboard API with safe `execCommand('copy')` fallback
+
+> **Note:** Because Web Crypto (`crypto.subtle`) is only enabled in secure contexts, **Online 2P** requires playing over **HTTPS** (such as the live GitHub Pages link above) or `http://localhost`.
+
+---
+
+## 🛠️ Tech Stack
+
+- **3D Rendering:** [Three.js r128](https://threejs.org/)
+- **P2P Networking:** [PeerJS 1.5.4](https://peerjs.com/) + WebRTC (`STUN` via Google public STUN servers)
+- **Cryptography:** Native Web Crypto API (`ECDH P-256`, `HKDF-SHA256`, `AES-256-GCM`, `SHA-256`)
+- **Audio:** Procedural Web Audio API synthesizer
+- **Typography:** Google Fonts (`Fredoka`, `Patrick Hand`)
+- **Core:** Single-file Vanilla HTML5, CSS3, and ES6+ JavaScript
+
+---
+
+## 🚀 Run Locally
+
+No `npm install` or build tools needed:
+
+```bash
+git clone https://github.com/samaed-samee/Paper-Ball-Challenge-3D.git
+cd Paper-Ball-Challenge-3D
+python3 -m http.server 8000
+```
+
+Then open **http://localhost:8000** in your browser.  
+*(Use `localhost` or HTTPS so Online 2P Web Crypto E2E encryption is enabled.)*
+
+---
+
+## 📁 Project Structure
+
+```text
+Paper-Ball-Challenge-3D/
+├── index.html   # Complete self-contained 3D game, procedural assets, audio & E2EE multiplayer
+└── README.md    # Project documentation
+```
+
+---
+
+## 👨‍💻 Developer
+
+Built & maintained by **SAM** (**[@samaed-samee](https://github.com/samaed-samee)**)
+
+- **Developer Name:** SAM
+- **GitHub Username:** `@samaed-samee`
+- **GitHub Profile:** [github.com/samaed-samee](https://github.com/samaed-samee)
+- **Live Demo:** [samaed-samee.github.io/Paper-Ball-Challenge-3D](https://samaed-samee.github.io/Paper-Ball-Challenge-3D/)
+
+---
+
+<div align="center">
+  <sub>Made with paper, ink, Three.js &amp; nostalgia — by <a href="https://github.com/samaed-samee"><strong>SAM (@samaed-samee)</strong></a></sub>
+</div>
